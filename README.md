@@ -66,6 +66,27 @@ Interactive API docs: `http://localhost:8000/docs`
 
 The first PDF upload is processed synchronously by the API request. For a production deployment, move ingestion into a background worker/queue and use private object storage rather than local disk.
 
+### Optional: run fully locally with Ollama
+
+The RAG pipeline works with any OpenAI-compatible endpoint. To run without an OpenAI key:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull llama3.2:3b
+```
+
+Set these values in `backend/.env`:
+
+```env
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+OPENAI_CHAT_MODEL=llama3.2:3b
+OPENAI_EMBEDDING_MODEL=nomic-embed-text
+EMBEDDING_DIM=1536
+```
+
+`nomic-embed-text` emits 768 dimensions; the backend zero-pads vectors to the `vector(1536)` column, which preserves cosine similarity. For production, remove `OPENAI_BASE_URL` and use a real `OPENAI_API_KEY` with the default OpenAI models.
+
 ## 3. Run the frontend
 
 ```bash

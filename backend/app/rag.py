@@ -4,7 +4,10 @@ from openai import OpenAI
 from .config import settings
 from .db import connect
 
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
+client = OpenAI(
+    api_key=settings.OPENAI_API_KEY or "local",
+    base_url=settings.OPENAI_BASE_URL or None,
+)
 
 def extract_pages(path: str):
     doc = fitz.open(path)
@@ -21,7 +24,16 @@ def chunk_text(text: str, size=1100, overlap=180):
 
 def embed(texts: list[str]):
     result = client.embeddings.create(model=settings.OPENAI_EMBEDDING_MODEL, input=texts)
-    return [item.embedding for item in result.data]
+    dim = settings.EMBEDDING_DIM
+    vectors = []
+    for item in result.data:
+        vector = list(item.embedding)
+        # Local models may emit fewer dimensions than the pgvector column.
+        # Zero-padding preserves cosine similarity against a shorter vector.
+        if len(vector) < dim:
+            vector += [0.0] * (dim - len(vector))
+        vectors.append(vector[:dim])
+    return vectors
 
 def index_document(document_id: str, owner_id: str, path: str):
     pages = extract_pages(path)
