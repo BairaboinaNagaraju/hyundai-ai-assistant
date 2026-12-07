@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hyundai AI Assistant — Demo Walkthrough</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 0%, #14304a 0%, #0b1218 55%, #070b0f 100%);
+      color: #e8eef4;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    main { width: min(960px, 92vw); padding: 32px 0 48px; }
+    .brand { letter-spacing: .35em; font-size: 12px; color: #7fd1ff; margin-bottom: 10px; }
+    h1 { font-size: clamp(22px, 3vw, 34px); margin: 0 0 8px; font-weight: 650; }
+    p { color: #9fb0c0; margin: 0 0 22px; line-height: 1.5; }
+    .frame { border: 1px solid #24394b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); background: #000; }
+    video { display: block; width: 100%; height: auto; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    a {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #2b445a;
+      color: #cfe9ff;
+      text-decoration: none;
+      font-size: 14px;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    a:hover { background: #10202c; border-color: #3d6b8e; }
+    a.primary { background: #0ea5e9; border-color: #0ea5e9; color: #04121a; font-weight: 600; }
+    a.primary:hover { background: #38bdf8; }
+    footer { margin-top: 18px; color: #63798c; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">HYUNDAI AI · AUTOMOTIVE ASSISTANT</div>
+    <h1>Demo Walkthrough</h1>
+    <p>Sign-in, the indexed brochure library, and a grounded Alcazar vs Creta comparison with source pages. Playback is sped up 1.67×.</p>
+    <div class="frame">
+      <video controls playsinline preload="metadata" poster="poster.png">
+        <source src="hyundai-ai-demo.mp4" type="video/mp4" />
+        Your browser does not support the video tag. <a href="hyundai-ai-demo.mp4">Download the video</a>.
+      </video>
+    </div>
+    <div class="links">
+      <a class="primary" href="https://hyundai-ai-assistant-rho.vercel.app">Open the live app</a>
+      <a href="https://github.com/Saisradha/hyundai-ai-assistant">GitHub repository</a>
+      <a href="https://github.com/Saisradha/hyundai-ai-assistant/blob/main/README.md">Setup documentation</a>
+    </div>
+    <footer>Demo login: demo@hyundai-ai.app · The Render free tier may take ~50s to wake on the first request.</footer>
+  </main>
+</body>
+</html>
