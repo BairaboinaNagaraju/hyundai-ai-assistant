@@ -101,10 +101,35 @@ Open `http://localhost:5173`. Create an account, sign in, upload official Hyunda
 
 ## 4. Deploy
 
-### One-click deploy
+### Live deployment
+
+| Component | URL |
+| --- | --- |
+| Frontend | <https://hyundai-ai-assistant-rho.vercel.app> |
+| Backend API | <https://hyundai-ai-api.onrender.com> |
+| API health check | <https://hyundai-ai-api.onrender.com/health> |
+| API docs | <https://hyundai-ai-api.onrender.com/docs> |
+| Source | <https://github.com/Saisradha/hyundai-ai-assistant> |
+
+The Render service is defined by `render.yaml` (Docker, free plan, health check `/health`). The Vercel project uses root directory `frontend`, framework preset Vite, output directory `dist`, and the `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL` environment variables.
+
+Free Render instances sleep after inactivity, so the first request after a pause can take around 50 seconds.
+
+### Demo account
+
+The deployed app includes a seeded demo account with the official Hyundai Alcazar and Creta brochures already indexed:
+
+- Email: `demo@hyundai-ai.app`
+- Password: `HyundaiDemo2026!`
+
+This account is intended for reviews and demos. Do not store private data in it.
+
+> Embeddings are model-specific. Brochures indexed locally with Ollama (`nomic-embed-text`) cannot be queried meaningfully by a deployment using OpenAI embeddings, and vice versa. Re-upload the brochures after switching providers.
+
+### Deploy from scratch
 
 - Backend on Render: <https://render.com/deploy?repo=https://github.com/Saisradha/hyundai-ai-assistant>
-- Frontend on Vercel: <https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSaisradha%2Fhyundai-ai-assistant&root-directory=frontend&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_API_URL>
+- Frontend on Vercel: import <https://github.com/Saisradha/hyundai-ai-assistant> at <https://vercel.com/new>, set the root directory to `frontend`, and add the variables listed above.
 
 Set the backend variables from `backend/.env.example`, then set `VITE_API_URL` on the frontend to the deployed Render URL and add the frontend origin to `CORS_ORIGINS` on the backend.
 
@@ -172,4 +197,4 @@ Scanned/image-only PDFs currently fail with a clear processing error because OCR
 
 - This project does not bundle Hyundai brochures or pre-populate vehicle specifications. Upload the exact brochures/model years to be used by reviewers.
 - API keys and service-role credentials must never be committed to GitHub.
-- A GitHub repository, deployed URL and recorded demo are not created by this source bundle; those require your GitHub, hosting and recording account access.
+- The live deployment, GitHub repository and demo account are listed in the Deploy section above.
