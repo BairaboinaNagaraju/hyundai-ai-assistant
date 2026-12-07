@@ -1,12 +1,12 @@
 # Hyundai AI Automotive Assistant
 
-A full-stack Hyundai brochure-grounded automotive consultant using retrieval-augmented generation (RAG). The repository contains a React/TypeScript frontend, FastAPI backend, Supabase Auth integration, PostgreSQL + pgvector storage, PDF extraction, OpenAI embeddings, semantic retrieval and source-grounded answers.
+A full-stack Hyundai brochure-grounded automotive consultant using retrieval-augmented generation (RAG). The repository contains a React/TypeScript frontend, FastAPI backend, Supabase Auth integration, PostgreSQL + pgvector storage, PDF extraction, OpenAI-compatible embeddings, semantic retrieval and source-grounded answers.
 
 ## What is implemented
 
 - Email/password sign-up and sign-in through Supabase Auth; API routes require a verified Supabase access token.
 - Authenticated document listing, PDF upload and deletion.
-- PDF text extraction with PyMuPDF, chunking, OpenAI embeddings and pgvector indexing.
+- PDF text extraction with PyMuPDF, chunking, OpenAI-compatible embeddings and pgvector indexing.
 - Per-user retrieval isolation: vector search is filtered by authenticated owner ID.
 - Grounded chat responses with source document names and page numbers.
 - Prompt rules prohibit unsupported specifications and instruct the assistant to say when brochures do not contain an answer.
@@ -20,14 +20,16 @@ React + Vite
    v
 FastAPI API ---- PyMuPDF PDF extraction
    |                         |
-   | OpenAI embeddings       | chunks + metadata
+   | embeddings              | chunks + metadata
    v                         v
-OpenAI API              PostgreSQL + pgvector
+LLM provider            PostgreSQL + pgvector
+(OpenAI / Gemini /           |
+ Ollama-compatible)          |
    |                         |
    +---- semantic retrieval--+
                |
                v
-       OpenAI chat completion
+       chat completion
        + answer + source pages
 ```
 
@@ -36,7 +38,7 @@ OpenAI API              PostgreSQL + pgvector
 - Python 3.11+
 - Node.js 20+
 - A Supabase project with PostgreSQL and pgvector enabled
-- An OpenAI API key with access to the configured chat and embedding models
+- An OpenAI-compatible API key with access to the configured chat and embedding models (OpenAI, Google Gemini, or a local Ollama server)
 
 ## 1. Configure Supabase
 
@@ -94,7 +96,7 @@ For a zero-cost hosted backend, point the same client at Gemini's OpenAI-compati
 ```env
 OPENAI_API_KEY=<google-ai-studio-key>
 OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-OPENAI_CHAT_MODEL=gemini-2.5-flash
+OPENAI_CHAT_MODEL=gemini-3.5-flash
 OPENAI_EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIM=1536
 ```
@@ -125,20 +127,20 @@ Open `http://localhost:5173`. Create an account, sign in, upload official Hyunda
 | API docs | <https://hyundai-ai-api.onrender.com/docs> |
 | Source | <https://github.com/Saisradha/hyundai-ai-assistant> |
 
-The Render service is defined by `render.yaml` (Docker, free plan, health check `/health`). The Vercel project uses root directory `frontend`, framework preset Vite, output directory `dist`, and the `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL` environment variables.
+The Render service is defined by `render.yaml` (Docker, free plan, health check `/health`). The live backend uses Google Gemini's free tier through its OpenAI-compatible endpoint (`gemini-3.5-flash` for chat, `gemini-embedding-001` for embeddings) so no card is required. To switch to OpenAI, replace the `OPENAI_API_KEY`, `OPENAI_BASE_URL` and model variables with OpenAI values and re-upload the brochures. The Vercel project uses root directory `frontend`, framework preset Vite, output directory `dist`, and the `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL` environment variables.
 
 Free Render instances sleep after inactivity, so the first request after a pause can take around 50 seconds.
 
 ### Demo account
 
-The deployed app includes a seeded demo account with the official Hyundai Alcazar and Creta brochures already indexed:
+The deployed app includes a seeded demo account with the official Hyundai Alcazar and Creta brochures already indexed using Gemini embeddings:
 
 - Email: `demo@hyundai-ai.app`
 - Password: `HyundaiDemo2026!`
 
 This account is intended for reviews and demos. Do not store private data in it.
 
-> Embeddings are model-specific. Brochures indexed locally with Ollama (`nomic-embed-text`) cannot be queried meaningfully by a deployment using OpenAI embeddings, and vice versa. Re-upload the brochures after switching providers.
+> Embeddings are model-specific. Brochures indexed with Ollama (`nomic-embed-text`), Gemini (`gemini-embedding-001`) or OpenAI (`text-embedding-3-small`) live in different vector spaces. Switching providers requires re-uploading/re-indexing the brochures.
 
 ### Deploy from scratch
 
@@ -180,7 +182,7 @@ git push -u origin main
 
 1. PDF upload validates file type and size.
 2. PyMuPDF extracts page text. Pages are split into overlapping chunks.
-3. OpenAI `text-embedding-3-small` creates 1536-dimensional embeddings.
+3. The configured embedding model (`text-embedding-3-small` by default, `gemini-embedding-001` in the free-tier deployment) creates vectors in the `vector(1536)` column; longer Gemini vectors are truncated.
 4. Chunks, owner IDs, document IDs and page numbers are stored in pgvector.
 5. Each question is embedded and searched by cosine distance, restricted to the signed-in user's documents.
 6. The retrieved passages are sent to the chat model with strict instructions to use only the excerpts, state missing information and cite source/page references.
