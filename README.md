@@ -125,6 +125,7 @@ Open `http://localhost:5173`. Create an account, sign in, upload official Hyunda
 | Backend API | <https://hyundai-ai-api.onrender.com> |
 | API health check | <https://hyundai-ai-api.onrender.com/health> |
 | API docs | <https://hyundai-ai-api.onrender.com/docs> |
+| Demo video | <https://github.com/Saisradha/hyundai-ai-assistant/blob/main/docs/hyundai-ai-demo.mp4> |
 | Source | <https://github.com/Saisradha/hyundai-ai-assistant> |
 
 The Render service is defined by `render.yaml` (Docker, free plan, health check `/health`). The live backend uses Google Gemini's free tier through its OpenAI-compatible endpoint (`gemini-3.5-flash` for chat, `gemini-embedding-001` for embeddings) so no card is required. To switch to OpenAI, replace the `OPENAI_API_KEY`, `OPENAI_BASE_URL` and model variables with OpenAI values and re-upload the brochures. The Vercel project uses root directory `frontend`, framework preset Vite, output directory `dist`, and the `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL` environment variables.
@@ -200,6 +201,8 @@ Scanned/image-only PDFs currently fail with a clear processing error because OCR
 - Restrict allowed CORS origins to the production frontend domain.
 
 ## Demo walkthrough (recording script)
+
+A recorded 34-second walkthrough is available at <https://github.com/Saisradha/hyundai-ai-assistant/blob/main/docs/hyundai-ai-demo.mp4> (playback sped up 1.67x). The full script is below if you want to re-record it:
 
 1. Open the deployed app and sign in with the demo account.
 2. Show Brochure Library: Alcazar (8 pages / 10 chunks) and Creta (17 pages / 19 chunks) are indexed and ready.
