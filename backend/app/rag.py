@@ -60,7 +60,7 @@ def retrieve(question: str, owner_id: str, limit=8):
             cur.execute("""SELECT c.content, c.page_number, b.model, b.file_name, b.id
                 FROM brochure_chunks c JOIN brochures b ON b.id=c.document_id
                 WHERE c.owner_id=%s AND b.status='ready'
-                ORDER BY c.embedding <=> %s LIMIT %s""", (owner_id, vector, limit))
+                ORDER BY c.embedding <=> %s::vector LIMIT %s""", (owner_id, vector, limit))
             return cur.fetchall()
 
 def answer_question(question: str, owner_id: str):
