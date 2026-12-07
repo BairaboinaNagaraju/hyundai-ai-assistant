@@ -85,7 +85,21 @@ OPENAI_EMBEDDING_MODEL=nomic-embed-text
 EMBEDDING_DIM=1536
 ```
 
-`nomic-embed-text` emits 768 dimensions; the backend zero-pads vectors to the `vector(1536)` column, which preserves cosine similarity. For production, remove `OPENAI_BASE_URL` and use a real `OPENAI_API_KEY` with the default OpenAI models.
+`nomic-embed-text` emits 768 dimensions; the backend zero-pads vectors to the `vector(1536)` column, which preserves cosine similarity.
+
+### Google Gemini free tier
+
+For a zero-cost hosted backend, point the same client at Gemini's OpenAI-compatible endpoint and create a free key at <https://aistudio.google.com/apikey>:
+
+```env
+OPENAI_API_KEY=<google-ai-studio-key>
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+OPENAI_CHAT_MODEL=gemini-2.5-flash
+OPENAI_EMBEDDING_MODEL=gemini-embedding-001
+EMBEDDING_DIM=1536
+```
+
+`gemini-embedding-001` emits 3072 dimensions; the backend truncates them to the `vector(1536)` column (Matryoshka truncation), and pgvector's cosine distance normalizes the result. Gemini's free tier has per-minute and per-day quotas, so it is intended for demos rather than sustained traffic. For paid production use, remove `OPENAI_BASE_URL` and use a real `OPENAI_API_KEY` with the default OpenAI models.
 
 ## 3. Run the frontend
 
