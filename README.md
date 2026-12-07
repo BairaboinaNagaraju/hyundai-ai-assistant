@@ -1,0 +1,147 @@
+# Hyundai AI Automotive Assistant
+
+A full-stack Hyundai brochure-grounded automotive consultant using retrieval-augmented generation (RAG). The repository contains a React/TypeScript frontend, FastAPI backend, Supabase Auth integration, PostgreSQL + pgvector storage, PDF extraction, OpenAI embeddings, semantic retrieval and source-grounded answers.
+
+## What is implemented
+
+- Email/password sign-up and sign-in through Supabase Auth; API routes require a verified Supabase access token.
+- Authenticated document listing, PDF upload and deletion.
+- PDF text extraction with PyMuPDF, chunking, OpenAI embeddings and pgvector indexing.
+- Per-user retrieval isolation: vector search is filtered by authenticated owner ID.
+- Grounded chat responses with source document names and page numbers.
+- Prompt rules prohibit unsupported specifications and instruct the assistant to say when brochures do not contain an answer.
+- Responsive dark automotive UI, quick prompts, document processing states and mobile navigation.
+
+## Architecture
+
+```text
+React + Vite
+   | Supabase Auth access token
+   v
+FastAPI API ---- PyMuPDF PDF extraction
+   |                         |
+   | OpenAI embeddings       | chunks + metadata
+   v                         v
+OpenAI API              PostgreSQL + pgvector
+   |                         |
+   +---- semantic retrieval--+
+               |
+               v
+       OpenAI chat completion
+       + answer + source pages
+```
+
+## Prerequisites
+
+- Python 3.11+
+- Node.js 20+
+- A Supabase project with PostgreSQL and pgvector enabled
+- An OpenAI API key with access to the configured chat and embedding models
+
+## 1. Configure Supabase
+
+1. Create a Supabase project.
+2. Open **SQL Editor** and run `supabase-schema.sql` from this repository.
+3. In Project Settings → API, copy the project URL, anon key and JWT signing secret (for legacy HS256 projects).
+4. Copy the PostgreSQL connection string from Project Settings → Database. Use the connection string format accepted by psycopg.
+5. In Authentication → Providers, enable Email. Configure email confirmation according to your test/deployment needs.
+
+> The backend verifies HS256 tokens with `SUPABASE_JWT_SECRET` and asymmetric tokens (for example ES256) against the project's published JWKS endpoint. Configure the secret for legacy projects; asymmetric projects work without it. Do not disable token verification.
+
+## 2. Run the backend
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Fill every required value in .env
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+API health check: `http://localhost:8000/health`  
+Interactive API docs: `http://localhost:8000/docs`
+
+The first PDF upload is processed synchronously by the API request. For a production deployment, move ingestion into a background worker/queue and use private object storage rather than local disk.
+
+## 3. Run the frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+# Set VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY and VITE_API_URL
+npm run dev
+```
+
+Open `http://localhost:5173`. Create an account, sign in, upload official Hyundai PDF brochures and ask questions in the AI Consultant tab.
+
+## 4. Deploy
+
+### Backend (Render, Railway or similar)
+
+- Create a Web Service using `backend/Dockerfile` (or use Python runtime with `pip install -r requirements.txt`).
+- Set the root directory to `backend` if the platform supports it; if building from repository root, adjust the Dockerfile path/build context accordingly.
+- Add all variables from `backend/.env.example` in the host's secret environment settings.
+- Set `CORS_ORIGINS` to the exact deployed frontend origin(s).
+- Attach persistent disk/object storage for uploaded PDFs. The included local filesystem implementation is suitable for a single-instance demo, not horizontally scaled production.
+
+### Frontend (Vercel or Netlify)
+
+- Set the project root to `frontend`.
+- Build command: `npm run build`.
+- Output directory: `dist`.
+- Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL`.
+- Add the deployed frontend origin to backend `CORS_ORIGINS`.
+
+### GitHub
+
+Create an empty GitHub repository, then from this folder run:
+
+```bash
+git init
+git add .
+git commit -m "Build Hyundai AI automotive assistant"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git push -u origin main
+```
+
+## RAG behavior and guardrails
+
+1. PDF upload validates file type and size.
+2. PyMuPDF extracts page text. Pages are split into overlapping chunks.
+3. OpenAI `text-embedding-3-small` creates 1536-dimensional embeddings.
+4. Chunks, owner IDs, document IDs and page numbers are stored in pgvector.
+5. Each question is embedded and searched by cosine distance, restricted to the signed-in user's documents.
+6. The retrieved passages are sent to the chat model with strict instructions to use only the excerpts, state missing information and cite source/page references.
+
+Scanned/image-only PDFs currently fail with a clear processing error because OCR is not included. Add an OCR pipeline (for example Tesseract or a managed document OCR service) if scanned brochures must be supported.
+
+## Important production hardening before public launch
+
+- Use Supabase JWKS verification if the project uses asymmetric JWT signing.
+- Store PDFs in a private Supabase Storage bucket or S3-compatible object store; do not rely on ephemeral container disk.
+- Move parsing and embedding to a background queue (Celery/RQ/managed queue), add retries and progress polling.
+- Add rate limits, request timeouts, upload malware scanning, structured logs and monitoring.
+- Replace the authenticated local-file preview endpoint with signed object-storage URLs when moving PDFs to Supabase Storage or S3.
+- Add automated tests, CI, backup/retention policy and privacy notice.
+- Restrict allowed CORS origins to the production frontend domain.
+
+## Demo walkthrough (recording script)
+
+1. Open the deployed app and register/sign in.
+2. Navigate to Brochure Library and upload official Alcazar and Creta brochures.
+3. Show processing and ready status, detected model, page count and chunk count.
+4. Ask: “List the key features of the Hyundai Alcazar.” Show citations.
+5. Ask: “Compare Alcazar and Creta across engine, safety, comfort and technology.” Show the structured response and source pages.
+6. Ask for an unsupported detail to demonstrate that the assistant explicitly flags missing brochure evidence.
+7. Delete one brochure and show that its chunks are removed through the database cascade.
+
+## Notes
+
+- This project does not bundle Hyundai brochures or pre-populate vehicle specifications. Upload the exact brochures/model years to be used by reviewers.
+- API keys and service-role credentials must never be committed to GitHub.
+- A GitHub repository, deployed URL and recorded demo are not created by this source bundle; those require your GitHub, hosting and recording account access.
