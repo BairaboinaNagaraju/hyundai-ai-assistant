@@ -201,16 +201,17 @@ Scanned/image-only PDFs currently fail with a clear processing error because OCR
 
 ## Demo walkthrough (recording script)
 
-1. Open the deployed app and register/sign in.
-2. Navigate to Brochure Library and upload official Alcazar and Creta brochures.
-3. Show processing and ready status, detected model, page count and chunk count.
+1. Open the deployed app and sign in with the demo account.
+2. Show Brochure Library: Alcazar (8 pages / 10 chunks) and Creta (17 pages / 19 chunks) are indexed and ready.
+3. Open a PDF preview to show the source brochure is stored and served by the API.
 4. Ask: “List the key features of the Hyundai Alcazar.” Show citations.
-5. Ask: “Compare Alcazar and Creta across engine, safety, comfort and technology.” Show the structured response and source pages.
-6. Ask for an unsupported detail to demonstrate that the assistant explicitly flags missing brochure evidence.
-7. Delete one brochure and show that its chunks are removed through the database cascade.
+5. Ask: “Compare Alcazar and Creta across engine, safety, comfort and technology.” Show the comparison table and source pages.
+6. Ask: “Compare the Alcazar Smart and Premium variants.” Show that the assistant refuses to invent variants and lists the variants the brochure actually contains.
+7. Ask: “What is the on-road price of the Alcazar?” Show that unsupported pricing is explicitly flagged as missing.
+8. Ask: “Should I buy the i20 or Aura?” Show that the assistant states those brochures are not uploaded.
 
 ## Notes
 
-- This project does not bundle Hyundai brochures or pre-populate vehicle specifications. Upload the exact brochures/model years to be used by reviewers.
+- The repository does not bundle Hyundai brochures. The live demo account has the Alcazar and Creta brochures pre-indexed so reviewers can test immediately; upload the exact brochures/model years you need in your own account.
 - API keys and service-role credentials must never be committed to GitHub.
 - The live deployment, GitHub repository and demo account are listed in the Deploy section above.
