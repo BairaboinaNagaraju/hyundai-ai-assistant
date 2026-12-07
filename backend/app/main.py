@@ -2,7 +2,7 @@ import os, uuid, re
 from datetime import datetime, timezone
 from pathlib import Path
 import fitz
-from fastapi import FastAPI, Depends, UploadFile, File, HTTPException
+from fastapi import FastAPI, Depends, UploadFile, File, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -46,7 +46,7 @@ async def upload_document(file: UploadFile = File(...), user=Depends(current_use
         model = model_match.group(1).title() if model_match else None
         with connect() as conn:
             with conn.cursor() as cur:
-                cur.execute("INSERT INTO brochures(id,owner_id,file_name,model,status,storage_path) VALUES (%s,%s,%s,%s,'processing',%s)", (doc_id,user["id"],file.filename,model,path))
+                cur.execute("INSERT INTO brochures(id,owner_id,file_name,model,status,storage_path,file_data) VALUES (%s,%s,%s,%s,'processing',%s,%s)", (doc_id,user["id"],file.filename,model,path,data))
             conn.commit()
         index_document(doc_id, user["id"], path)
         return {"id":doc_id,"status":"ready","model":model}
@@ -61,9 +61,13 @@ async def upload_document(file: UploadFile = File(...), user=Depends(current_use
 def view_document(document_id: str, user=Depends(current_user)):
     with connect() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT file_name,storage_path FROM brochures WHERE id=%s AND owner_id=%s", (document_id,user["id"]))
+            cur.execute("SELECT file_name,storage_path,file_data FROM brochures WHERE id=%s AND owner_id=%s", (document_id,user["id"]))
             row=cur.fetchone()
-    if not row or not os.path.exists(row[1]): raise HTTPException(404,"Document file not found")
+    if not row: raise HTTPException(404,"Document file not found")
+    if row[2] is not None:
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", row[0] or "brochure.pdf")
+        return Response(content=bytes(row[2]), media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{name}"'})
+    if not os.path.exists(row[1]): raise HTTPException(404,"Document file not found")
     return FileResponse(row[1], media_type="application/pdf", filename=row[0], content_disposition_type="inline")
 
 @app.delete("/api/documents/{document_id}")

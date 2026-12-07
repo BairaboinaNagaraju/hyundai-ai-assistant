@@ -64,7 +64,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 API health check: `http://localhost:8000/health`  
 Interactive API docs: `http://localhost:8000/docs`
 
-The first PDF upload is processed synchronously by the API request. For a production deployment, move ingestion into a background worker/queue and use private object storage rather than local disk.
+The first PDF upload is processed synchronously by the API request. PDF bytes are mirrored in Postgres (`brochures.file_data`) so previews survive container restarts; for large-scale production, move ingestion into a background worker/queue and use private object storage rather than local disk.
 
 ### Optional: run fully locally with Ollama
 
@@ -176,7 +176,7 @@ Scanned/image-only PDFs currently fail with a clear processing error because OCR
 ## Important production hardening before public launch
 
 - Use Supabase JWKS verification if the project uses asymmetric JWT signing.
-- Store PDFs in a private Supabase Storage bucket or S3-compatible object store; do not rely on ephemeral container disk.
+- Store PDFs in a private Supabase Storage bucket or S3-compatible object store for large-scale use; the current build mirrors PDF bytes in Postgres so previews survive free-tier restarts.
 - Move parsing and embedding to a background queue (Celery/RQ/managed queue), add retries and progress polling.
 - Add rate limits, request timeouts, upload malware scanning, structured logs and monitoring.
 - Replace the authenticated local-file preview endpoint with signed object-storage URLs when moving PDFs to Supabase Storage or S3.

@@ -11,8 +11,11 @@ create table if not exists public.brochures (
   page_count integer default 0,
   chunk_count integer default 0,
   error text,
-  storage_path text not null
+  storage_path text not null,
+  file_data bytea
 );
+
+alter table public.brochures add column if not exists file_data bytea;
 
 create table if not exists public.brochure_chunks (
   id bigserial primary key,
