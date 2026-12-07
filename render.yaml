@@ -19,3 +19,9 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: OPENAI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: OPENAI_CHAT_MODEL
+        value: gemini-3.5-flash
+      - key: OPENAI_EMBEDDING_MODEL
+        value: gemini-embedding-001
