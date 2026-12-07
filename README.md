@@ -80,6 +80,13 @@ Open `http://localhost:5173`. Create an account, sign in, upload official Hyunda
 
 ## 4. Deploy
 
+### One-click deploy
+
+- Backend on Render: <https://render.com/deploy?repo=https://github.com/Saisradha/hyundai-ai-assistant>
+- Frontend on Vercel: <https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSaisradha%2Fhyundai-ai-assistant&root-directory=frontend&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_API_URL>
+
+Set the backend variables from `backend/.env.example`, then set `VITE_API_URL` on the frontend to the deployed Render URL and add the frontend origin to `CORS_ORIGINS` on the backend.
+
 ### Backend (Render, Railway or similar)
 
 - Create a Web Service using `backend/Dockerfile` (or use Python runtime with `pip install -r requirements.txt`).
