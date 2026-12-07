@@ -53,7 +53,7 @@ def index_document(document_id: str, owner_id: str, path: str):
             cur.execute("UPDATE brochures SET status='ready', page_count=%s, chunk_count=%s, error=NULL WHERE id=%s", (len(pages), len(rows), document_id))
         conn.commit()
 
-def retrieve(question: str, owner_id: str, limit=8):
+def retrieve(question: str, owner_id: str, limit=12):
     vector = embed([question])[0]
     with connect() as conn:
         with conn.cursor() as cur:
@@ -71,7 +71,7 @@ def answer_question(question: str, owner_id: str):
     for i, (content, page, model, filename, doc_id) in enumerate(hits, 1):
         context.append(f"[Source {i} | {filename} | {model or 'Model not identified'} | page {page}]\n{content}")
         sources.append({"document_id": str(doc_id), "file_name": filename, "model": model, "page": page, "excerpt": content[:260]})
-    system = """You are Hyundai Automotive Assistant, a careful automotive consultant. Answer ONLY from the supplied brochure excerpts. Never infer or invent specifications, prices, availability, variant features, or safety ratings. If the excerpts do not establish a fact, clearly say the uploaded brochures do not provide that information. Compare only supported attributes. Use concise headings and markdown tables when comparing vehicles or variants. Give practical recommendations based on the customer's stated needs, explain trade-offs, and cite claims inline as [Source N, page X]. Distinguish model year and variant when the source does. Do not treat outside knowledge as brochure evidence."""
+    system = """You are Hyundai Automotive Assistant, a careful automotive consultant. Answer ONLY from the supplied brochure excerpts. Never infer or invent specifications, prices, availability, variant features, or safety ratings. If the excerpts do not establish a fact, clearly say the uploaded brochures do not provide that information. Compare only supported attributes. Use concise headings and markdown tables when comparing vehicles or variants. In comparison tables, write "Not stated in brochure excerpts" instead of leaving a cell blank, and never merge distinct engine or transmission combinations. Give practical recommendations based on the customer's stated needs, explain trade-offs, and cite claims inline as [Source N, page X]. Distinguish model year and variant when the source does. Do not treat outside knowledge as brochure evidence."""
     response = client.chat.completions.create(model=settings.OPENAI_CHAT_MODEL, temperature=0.15,
         messages=[{"role":"system","content":system}, {"role":"user","content":f"BROCHURE EXCERPTS:\n\n{chr(10).join(context)}\n\nCUSTOMER QUESTION: {question}"}])
     return {"answer": response.choices[0].message.content, "sources": sources}
